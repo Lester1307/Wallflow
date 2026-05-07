@@ -1,401 +1,426 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WallFlow Ultimate</title>
-    
-    <!-- Tailwind CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinemax | Global Review Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- React & ReactDOM -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    
-    <!-- Babel for JSX -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    
-    <!-- Lucide Icons (UMD) -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://unpkg.com/lucide-react@latest/dist/lucide-react.umd.js"></script>
-
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* Hide Scrollbar but keep functionality */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        body { background-color: black; color: white; -webkit-tap-highlight-color: transparent; }
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #E50914;
+            --dark: #060606;
+            --surface: #121212;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #ffffff;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .glass-nav {
+            background: rgba(6, 6, 6, 0.98);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-header {
+            position: relative;
+            margin-bottom: 2.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 1.4rem;
+            letter-spacing: -0.01em;
+            color: #fff;
+        }
+        .section-header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -12px;
+            width: 45px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .trending-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            gap: 1.5rem;
+            padding: 10px 0 25px 0;
+            scrollbar-width: none;
+        }
+        .trending-container::-webkit-scrollbar { display: none; }
+
+        .trending-card {
+            flex: 0 0 auto;
+            width: 180px;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+        }
+        .trending-card:hover { transform: translateY(-10px); }
+
+        .movie-card {
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+        .movie-card:hover { transform: translateY(-12px); }
+
+        .page-view {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .page-view.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .logo-box {
+            background: var(--primary);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(229, 9, 20, 0.4);
+        }
+
+        .decorated-review-area {
+            background: linear-gradient(160deg, #181818 0%, #0a0a0a 100%);
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8), inset 0 0 40px rgba(229, 9, 20, 0.05);
+            border-radius: 3rem;
+            padding: 3rem;
+            position: relative;
+        }
+        .decorated-review-area::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        .backdrop-mask {
+            background: linear-gradient(to top, var(--dark) 0%, rgba(6, 6, 6, 0.2) 50%, rgba(6, 6, 6, 0.98) 100%);
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #121212 25%, #1d1d1d 50%, #121212 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
     </style>
 </head>
 <body>
-    <div id="root"></div>
 
-    <script type="text/babel">
-        const { useState, useEffect, useMemo, useRef } = React;
+    <!-- Header -->
+    <nav class="fixed top-0 w-full z-[100] glass-nav px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="homeAndReset()">
+                <div class="logo-box">
+                    <i class="fas fa-play text-white text-sm"></i>
+                </div>
+                <h1 class="text-xl font-black tracking-tighter uppercase">CINE<span class="text-white">MAX</span></h1>
+            </div>
+            
+            <div class="flex-1 max-w-xl relative">
+                <input type="text" id="searchInput" placeholder="Search for new series..." 
+                    class="w-full bg-white/5 border border-white/10 rounded-xl px-10 py-2.5 text-sm focus:outline-none focus:border-red-600 transition-all text-white placeholder:text-gray-500">
+                <i class="fas fa-search absolute left-3.5 top-3.5 text-gray-500 text-sm"></i>
+            </div>
+
+            <div class="hidden md:flex items-center gap-6 text-[11px] font-bold tracking-widest text-gray-400">
+                <button onclick="scrollToSection('trendingSection')" class="hover:text-white uppercase transition">Trending</button>
+                <button onclick="scrollToSection('newSection')" class="hover:text-white uppercase transition">Famous</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home View -->
+    <main id="homePage" class="page-view active pt-28 pb-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="space-y-20">
+                <section id="trendingSection">
+                    <h2 class="section-header">Trending Now</h2>
+                    <div id="trendingRow" class="trending-container"></div>
+                </section>
+
+                <section id="newSection">
+                    <h2 class="section-header">Famous Recent Releases</h2>
+                    <div id="latestGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8"></div>
+                </section>
+
+                <section id="searchSection" class="hidden">
+                    <h2 class="section-header">Search Results</h2>
+                    <div id="searchGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8"></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Detail View -->
+    <main id="detailPage" class="page-view min-h-screen pt-28 pb-20 px-6">
+        <div id="detailContent" class="max-w-7xl mx-auto"></div>
+    </main>
+
+    <div id="toast" class="fixed bottom-10 right-10 bg-red-600 text-white px-8 py-4 rounded-2xl font-bold shadow-2xl transform translate-y-40 transition-transform z-[1000]">
+        Review Added to Cloud!
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Setup
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cinemax-pro';
         
-        // Access icons from the global lucideReact object
-        const { 
-            Home, Heart, Share2, Eye, ChevronLeft, Search, CheckCircle2, 
-            Sparkles, Lock, Smartphone, Image: ImageIcon, Zap, Loader2, 
-            ExternalLink, RefreshCw, Info, X, Copy, Download, Globe 
-        } = lucideReact;
+        let currentUser = null;
+        let unsubscribeReviews = null;
 
-        // --- DATABASE GENERATOR ---
-        const generateDatabase = () => {
-            const db = [];
-            const curated = [
-                { id: 'c1', platform: 'android', cat: 'material', title: 'Liquid Magma', author: 'Susan Wilkinson', seed: 'curated_1' },
-                { id: 'c2', platform: 'android', cat: 'abstract', title: 'Neon Flow', author: 'Anni Roenkae', seed: 'curated_2' },
-                { id: 'c3', platform: 'android', cat: 'oled', title: 'Black Texture', author: 'Kie', seed: 'curated_3' },
-                { id: 'c4', platform: 'ios', cat: 'nature', title: 'Green Valley', author: 'Lukasz Szmigiel', seed: 'curated_4' },
-                { id: 'c5', platform: 'ios', cat: 'arch', title: 'White Building', author: 'Simone Hutsch', seed: 'curated_5' },
-                { id: 'c6', platform: 'ios', cat: 'space', title: 'Deep Orbit', author: 'NASA', seed: 'curated_6' },
-            ];
-            db.push(...curated);
-
-            const androidCats = ['abstract', 'material', 'geometric', 'oled', 'cyberpunk', 'texture'];
-            for (let i = 0; i < 60; i++) {
-                const cat = androidCats[i % androidCats.length];
-                db.push({
-                    id: `gen_and_${i}`,
-                    platform: 'android',
-                    cat: cat,
-                    title: `${cat.charAt(0).toUpperCase() + cat.slice(1)} ${i + 1}`,
-                    author: 'WallFlow AI',
-                    seed: `android_${cat}_${i}_v2`
-                });
+        // Auth Logic
+        const initAuth = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
             }
-
-            const iosCats = ['nature', 'arch', 'minimal', 'sky', 'water', 'mountain'];
-            for (let i = 0; i < 60; i++) {
-                const cat = iosCats[i % iosCats.length];
-                db.push({
-                    id: `gen_ios_${i}`,
-                    platform: 'ios',
-                    cat: cat,
-                    title: `${cat.charAt(0).toUpperCase() + cat.slice(1)} View ${i + 1}`,
-                    author: 'WallFlow AI',
-                    seed: `ios_${cat}_${i}_v2`
-                });
-            }
-            return db;
         };
 
-        const DB = generateDatabase();
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+        });
 
-        // --- COMPONENTS ---
+        initAuth();
 
-        const SafeImage = ({ item, quality = 'low', className }) => {
-            const width = quality === 'high' ? 1080 : 400;
-            const height = quality === 'high' ? 1920 : 600;
-            const src = `https://picsum.photos/seed/${item.seed}/${width}/${height}`;
+        // App Logic
+        const TVMAZE_API = 'https://api.tvmaze.com';
+        const FAMOUS_TITLES = ["Stranger Things", "The Boys", "The Bear", "Shōgun", "Squid Game", "Fallout", "House of the Dragon", "The Last of Us"];
+        
+        let autoScrollInterval;
 
-            return (
-                <img 
-                    src={src} 
-                    alt={item.title}
-                    loading="lazy"
-                    className={`${className} bg-zinc-800 transition-opacity duration-500`}
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                />
-            );
+        window.homeAndReset = () => {
+            document.getElementById('searchInput').value = '';
+            initHome();
         };
 
-        const ShareSheet = ({ onClose }) => {
-            const [copied, setCopied] = useState(false);
-            const url = window.location.href;
-            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(url)}&bgcolor=18181b&color=ffffff&margin=10`;
+        window.scrollToSection = (id) => {
+            const el = document.getElementById(id);
+            if (el) window.scrollTo({ top: el.offsetTop - 120, behavior: 'smooth' });
+        };
 
-            const handleCopy = () => {
-                const textArea = document.createElement("textarea");
-                textArea.value = url;
-                document.body.appendChild(textArea);
-                textArea.select();
-                try {
-                    document.execCommand('copy');
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                } catch (err) { console.error(err); }
-                document.body.removeChild(textArea);
-            };
+        async function initHome() {
+            switchView('homePage');
+            document.getElementById('searchSection').classList.add('hidden');
+            renderSkeletons();
 
-            return (
-                <div className="fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-6 animate-in fade-in duration-200">
-                    <div className="bg-zinc-900 w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-zinc-800 shadow-2xl relative">
-                        <div className="w-12 h-1.5 bg-zinc-700 rounded-full mx-auto mb-6 sm:hidden" onClick={onClose} />
-                        <button onClick={onClose} className="absolute top-4 right-4 text-zinc-500 hover:text-white hidden sm:block bg-zinc-800 p-2 rounded-full"><X size={20} /></button>
+            try {
+                const famousData = await Promise.all(
+                    FAMOUS_TITLES.map(async title => {
+                        const res = await fetch(`${TVMAZE_API}/singlesearch/shows?q=${encodeURIComponent(title)}`);
+                        return await res.json();
+                    })
+                );
+
+                const latestRes = await fetch(`${TVMAZE_API}/shows?page=280`);
+                const latestData = await latestRes.json();
+                const modern = latestData.filter(s => s.premiered && parseInt(s.premiered.split('-')[0]) >= 2024);
+
+                renderTrending(famousData);
+                renderLatest([...famousData, ...modern].slice(0, 36));
+                startAutoScroll();
+            } catch (err) { console.error(err); }
+        }
+
+        function renderSkeletons() {
+            const trend = document.getElementById('trendingRow');
+            const grid = document.getElementById('latestGrid');
+            trend.innerHTML = grid.innerHTML = Array(6).fill().map(() => `<div class="aspect-[2/3] shimmer rounded-[2.5rem]"></div>`).join('');
+        }
+
+        function switchView(id) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function renderTrending(items) {
+            const row = document.getElementById('trendingRow');
+            row.innerHTML = items.map(item => `
+                <div class="trending-card group" onclick="openDetails(${item.id})">
+                    <div class="relative aspect-[2/3] rounded-[2rem] overflow-hidden bg-zinc-900 border border-white/5 shadow-2xl">
+                        <img src="${item.image?.medium || ''}" class="w-full h-full object-cover">
+                    </div>
+                    <p class="mt-3 text-[11px] font-bold truncate uppercase tracking-tighter group-hover:text-red-500 transition">${item.name}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderLatest(items) {
+            const grid = document.getElementById('latestGrid');
+            grid.innerHTML = items.map(item => `
+                <div class="movie-card group" onclick="openDetails(${item.id})">
+                    <div class="relative aspect-[2/3] rounded-[2.5rem] overflow-hidden mb-4 bg-zinc-900 border border-white/5">
+                        <img src="${item.image?.medium || ''}" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="font-bold text-sm truncate uppercase tracking-tighter">${item.name}</h3>
+                </div>
+            `).join('');
+        }
+
+        window.openDetails = async (id) => {
+            const res = await fetch(`${TVMAZE_API}/shows/${id}`);
+            const item = await res.json();
+            
+            const detailBox = document.getElementById('detailContent');
+            detailBox.innerHTML = `
+                <div class="relative grid lg:grid-cols-[400px_1fr] gap-16">
+                    <div class="fixed top-0 left-0 w-full h-screen z-0 opacity-10 pointer-events-none">
+                        <img src="${item.image?.original || ''}" class="w-full h-full object-cover blur-3xl scale-125">
+                        <div class="absolute inset-0 backdrop-mask"></div>
+                    </div>
+
+                    <div class="relative z-10">
+                        <img src="${item.image?.original || ''}" class="w-full rounded-[3.5rem] shadow-2xl border border-white/5 sticky top-32">
+                    </div>
+
+                    <div class="relative z-10 flex flex-col">
+                        <button onclick="homeAndReset()" class="mb-10 text-gray-500 hover:text-white transition font-black text-[10px] tracking-widest flex items-center gap-3">
+                            <i class="fas fa-arrow-left"></i> BACK
+                        </button>
                         
-                        <div className="flex flex-col items-center text-center">
-                            <h2 className="text-xl font-bold mb-1 text-white">Share App</h2>
-                            <p className="text-zinc-400 text-xs mb-6 px-4">Scan to open on another device.</p>
-                            <div className="bg-white p-2 rounded-2xl mb-6 shadow-xl">
-                                <img src={qrUrl} alt="QR Code" className="w-48 h-48 rounded-lg" />
-                            </div>
-                            <div className="w-full space-y-3">
-                                <button onClick={handleCopy} className={`w-full py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg ${copied ? 'bg-green-600 text-white' : 'bg-blue-600 text-white active:scale-95'}`}>
-                                    {copied ? <CheckCircle2 size={18} /> : <Copy size={18} />}
-                                    {copied ? 'Link Copied!' : 'Copy Link'}
-                                </button>
-                                <div className="bg-black/50 rounded-xl p-3 flex items-center gap-3 border border-zinc-800">
-                                    <Globe size={16} className="text-zinc-500 shrink-0" />
-                                    <input readOnly value={url} className="bg-transparent text-zinc-400 text-xs font-mono w-full focus:outline-none" onClick={(e) => e.target.select()}/>
-                                </div>
-                            </div>
-                            <button onClick={onClose} className="mt-4 text-zinc-500 text-sm font-medium py-4 w-full sm:hidden">Close</button>
-                        </div>
-                    </div>
-                </div>
-            );
-        };
-
-        const IOSPreview = ({ time, date }) => (
-            <div className="absolute inset-0 z-20 pointer-events-none flex flex-col items-center pt-20 text-white select-none">
-                <Lock size={20} className="mb-4 opacity-70" />
-                <div className="text-xl font-medium opacity-80 mb-1 drop-shadow-md">{date}</div>
-                <div className="text-8xl font-bold tracking-tight drop-shadow-lg text-center leading-none font-sans">{time}</div>
-            </div>
-        );
-
-        const AndroidPreview = ({ time, date }) => (
-            <div className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-8 text-white select-none">
-                <div className="mt-12">
-                    <div className="text-xl font-medium opacity-90 mb-1">{date}</div>
-                    <div className="text-[5.5rem] leading-none font-bold text-white/95 drop-shadow-lg tracking-tighter">
-                        {time.split(':')[0]}<br/>{time.split(':')[1]}
-                    </div>
-                </div>
-            </div>
-        );
-
-        const FullScreenViewer = ({ item, onClose, onToggleFavorite, isFavorite, platform }) => {
-            const [isPreview, setIsPreview] = useState(false);
-            const [downloadState, setDownloadState] = useState('idle');
-            const [currentTime, setCurrentTime] = useState(new Date());
-
-            useEffect(() => {
-                const t = setInterval(() => setCurrentTime(new Date()), 1000);
-                return () => clearInterval(t);
-            }, []);
-
-            const handleDownload = async () => {
-                setDownloadState('loading');
-                const width = 1080;
-                const height = 1920;
-                const imgUrl = `https://picsum.photos/seed/${item.seed}/${width}/${height}`;
-
-                try {
-                    const response = await fetch(imgUrl);
-                    const blob = await response.blob();
-                    const blobUrl = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = blobUrl;
-                    link.download = `WallFlow-${item.title}.jpg`;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(blobUrl);
-                    setDownloadState('success');
-                } catch (error) {
-                    window.open(imgUrl, '_blank');
-                    setDownloadState('fallback');
-                }
-                setTimeout(() => setDownloadState('idle'), 2000);
-            };
-
-            const formatTime = (d) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: false });
-            const formatDate = (d) => d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-
-            return (
-                <div className="fixed inset-0 z-50 bg-black flex flex-col animate-in fade-in zoom-in-95 duration-200">
-                    <SafeImage item={item} quality="high" className="absolute inset-0 w-full h-full object-cover" />
-                    {isPreview && platform === 'ios' && <IOSPreview time={formatTime(currentTime)} date={formatDate(currentTime)} />}
-                    {isPreview && platform === 'android' && <AndroidPreview time={formatTime(currentTime)} date={formatDate(currentTime)} />}
-                    
-                    {!isPreview && (
-                        <>
-                            <div className="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-center z-30 bg-gradient-to-b from-black/80 to-transparent">
-                                <button onClick={onClose} className="w-10 h-10 bg-black/40 backdrop-blur-xl rounded-full text-white flex items-center justify-center border border-white/10 active:scale-95 transition"><ChevronLeft size={24} /></button>
-                                <button onClick={() => onToggleFavorite(item)} className={`w-10 h-10 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/10 active:scale-95 transition ${isFavorite ? 'bg-red-500/80 text-white' : 'bg-black/40 text-white'}`}><Heart size={20} fill={isFavorite ? "currentColor" : "none"} /></button>
-                            </div>
-                            <div className="absolute bottom-0 left-0 w-full p-6 pb-12 z-30 bg-gradient-to-t from-black via-black/80 to-transparent flex flex-col gap-6">
-                                <div>
-                                    <h2 className="text-3xl font-bold text-white tracking-tight leading-tight drop-shadow-lg">{item.title}</h2>
-                                    <div className="flex items-center gap-2 mt-2">
-                                        <span className={`text-[10px] font-bold px-2 py-1 rounded text-white uppercase tracking-wider ${platform === 'ios' ? 'bg-blue-600' : 'bg-green-600'}`}>{item.platform}</span>
-                                        <p className="text-zinc-200 text-sm font-medium uppercase tracking-widest opacity-90 drop-shadow-md">{item.author}</p>
-                                    </div>
-                                </div>
-                                <div className="flex gap-3">
-                                    <button onClick={() => setIsPreview(true)} className="flex-1 h-14 bg-white/20 backdrop-blur-md border border-white/10 rounded-full text-white font-semibold flex items-center justify-center gap-2 active:bg-white/30 transition active:scale-95"><Eye size={20} /> Preview</button>
-                                    <button onClick={handleDownload} disabled={downloadState === 'loading'} className={`flex-1 h-14 rounded-full font-bold flex items-center justify-center gap-2 shadow-xl transition active:scale-95 ${downloadState === 'success' ? 'bg-green-500 text-white border-none' : 'bg-white text-black'}`}>
-                                        {downloadState === 'loading' ? <Loader2 className="animate-spin w-5 h-5 text-zinc-600" /> : downloadState === 'success' ? <><CheckCircle2 size={20} /> Saved</> : <><Download size={20} /> Save</>}
-                                    </button>
-                                </div>
-                            </div>
-                        </>
-                    )}
-                    {isPreview && <div className="absolute inset-0 z-50 cursor-pointer" onClick={() => setIsPreview(false)} />}
-                </div>
-            );
-        };
-
-        const WallpaperCard = ({ item, onClick }) => (
-            <div onClick={() => onClick(item)} className="relative rounded-xl overflow-hidden cursor-pointer group shadow-sm bg-zinc-900 break-inside-avoid mb-4 w-full">
-                <SafeImage item={item} quality="low" className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110 min-h-[180px] bg-zinc-800" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
-                    <p className="text-white font-bold text-sm truncate">{item.title}</p>
-                    <p className="text-zinc-300 text-[10px] uppercase tracking-wide">{item.cat}</p>
-                </div>
-            </div>
-        );
-
-        const App = () => {
-            const [activeTab, setActiveTab] = useState('home');
-            const [selectedItem, setSelectedItem] = useState(null);
-            const [favorites, setFavorites] = useState([]);
-            const [platform, setPlatform] = useState('ios');
-            const [searchTerm, setSearchTerm] = useState('');
-            const [showShareSheet, setShowShareSheet] = useState(false);
-            const [wallpapers, setWallpapers] = useState([]);
-            const [isRefreshing, setIsRefreshing] = useState(false);
-            const [pullY, setPullY] = useState(0);
-            const containerRef = useRef(null);
-            const startY = useRef(0);
-
-            useEffect(() => { shuffleWallpapers(); }, [platform]);
-
-            const shuffleWallpapers = () => {
-                const data = DB.filter(w => w.platform === platform);
-                for (let i = data.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [data[i], data[j]] = [data[j], data[i]];
-                }
-                setWallpapers([...data]);
-            };
-
-            const handleTouchStart = (e) => { if (containerRef.current.scrollTop === 0) startY.current = e.touches[0].clientY; };
-            const handleTouchMove = (e) => {
-                if (containerRef.current.scrollTop === 0) {
-                    const currentY = e.touches[0].clientY;
-                    const diff = currentY - startY.current;
-                    if (diff > 0 && diff < 200) setPullY(diff);
-                }
-            };
-            const handleTouchEnd = () => { if (pullY > 80) handleRefresh(); setPullY(0); };
-            const handleRefresh = () => {
-                setIsRefreshing(true);
-                setTimeout(() => { shuffleWallpapers(); setIsRefreshing(false); }, 1200);
-            };
-
-            const searchResults = useMemo(() => {
-                if (!searchTerm) return [];
-                const lowerTerm = searchTerm.toLowerCase();
-                return DB.filter(w => w.title.toLowerCase().includes(lowerTerm) || w.cat.toLowerCase().includes(lowerTerm));
-            }, [searchTerm]);
-
-            useEffect(() => { const saved = localStorage.getItem('wallflow_favs'); if (saved) setFavorites(JSON.parse(saved)); }, []);
-
-            const toggleFavorite = (item) => {
-                let newFavs;
-                if (favorites.some(f => f.id === item.id)) newFavs = favorites.filter(f => f.id !== item.id);
-                else newFavs = [...favorites, item];
-                setFavorites(newFavs);
-                localStorage.setItem('wallflow_favs', JSON.stringify(newFavs));
-            };
-
-            const handleShareClick = async () => {
-                if (navigator.share) {
-                    try {
-                        await navigator.share({ title: 'WallFlow', text: 'Check out WallFlow!', url: window.location.href });
-                        return;
-                    } catch (e) {}
-                }
-                setShowShareSheet(true);
-            };
-
-            return (
-                <div className="h-screen w-full bg-black text-white font-sans overflow-hidden flex flex-col">
-                    {showShareSheet && <ShareSheet onClose={() => setShowShareSheet(false)} />}
-                    {selectedItem && <FullScreenViewer item={selectedItem} platform={platform} onClose={() => setSelectedItem(null)} isFavorite={favorites.some(f => f.id === selectedItem.id)} onToggleFavorite={toggleFavorite} />}
-                    
-                    <div ref={containerRef} className="flex-1 overflow-y-auto pb-24 scroll-smooth no-scrollbar relative" onTouchStart={activeTab === 'home' ? handleTouchStart : undefined} onTouchMove={activeTab === 'home' ? handleTouchMove : undefined} onTouchEnd={activeTab === 'home' ? handleTouchEnd : undefined}>
-                        <div className="absolute top-0 left-0 w-full flex justify-center items-center pointer-events-none z-10" style={{ height: `${pullY}px`, opacity: Math.min(pullY / 80, 1), transition: pullY === 0 ? 'height 0.3s ease' : 'none' }}>
-                            <div className="bg-zinc-800 p-2 rounded-full shadow-lg"><RefreshCw size={20} className={`text-white ${isRefreshing ? 'animate-spin' : ''}`} style={{ transform: `rotate(${pullY * 2}deg)` }} /></div>
+                        <h2 class="text-6xl lg:text-8xl font-black mb-6 uppercase tracking-tighter leading-none">${item.name}</h2>
+                        <div class="text-xl text-gray-300 leading-relaxed font-light mb-16 max-w-2xl">
+                            ${item.summary || ''}
                         </div>
 
-                        {activeTab === 'home' && (
-                            <header className="sticky top-0 z-40 bg-black/90 backdrop-blur-xl pt-4 pb-2 border-b border-zinc-900">
-                                <div className="flex justify-between items-center px-5 mb-4">
-                                    <div className="w-10"></div>
-                                    <div className="flex bg-zinc-900 p-1 rounded-full border border-zinc-800 w-40 relative">
-                                        <div className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full transition-all duration-300 ease-out shadow-md ${platform === 'ios' ? 'left-1 bg-blue-600' : 'left-[calc(50%+2px)] bg-green-600'}`} />
-                                        <button onClick={() => setPlatform('ios')} className={`flex-1 relative z-10 text-[10px] font-bold transition-colors ${platform === 'ios' ? 'text-white' : 'text-zinc-400'}`}>iOS</button>
-                                        <button onClick={() => setPlatform('android')} className={`flex-1 relative z-10 text-[10px] font-bold transition-colors ${platform === 'android' ? 'text-white' : 'text-zinc-400'}`}>Android</button>
-                                    </div>
-                                    <button onClick={handleShareClick} className="p-2 bg-blue-600 rounded-full text-white shadow-lg shadow-blue-900/40 active:scale-90 transition"><Share2 size={20} /></button>
+                        <div class="space-y-16">
+                            <section>
+                                <h4 class="text-xl font-black uppercase tracking-tight mb-8">Recent Global Feedback</h4>
+                                <div id="reviewFeed" class="grid gap-6">
+                                    <div class="p-10 text-center text-gray-600 shimmer rounded-[2rem]">Loading global reviews...</div>
                                 </div>
-                                <div className="px-5 flex items-center justify-between pb-2">
-                                    <h1 className="text-xl font-bold tracking-tight">{platform === 'ios' ? 'Apple Collections' : 'Material Collections'}</h1>
-                                    {isRefreshing && <span className="text-xs text-zinc-500 animate-pulse">Refreshing...</span>}
-                                </div>
-                            </header>
-                        )}
+                            </section>
 
-                        <div className="p-4 min-h-[500px]" style={{ transform: `translateY(${isRefreshing ? 50 : 0}px)`, transition: 'transform 0.3s ease' }}>
-                            {activeTab === 'home' && (
-                                <>
-                                    {wallpapers.length > 0 && (
-                                        <div className="mb-6">
-                                            <div className="flex items-center gap-2 mb-3"><Sparkles size={14} className={platform === 'ios' ? 'text-blue-500' : 'text-green-500'} /><span className="text-xs font-bold uppercase tracking-wider text-zinc-500">Weekly Drop</span></div>
-                                            <div onClick={() => setSelectedItem(wallpapers[0])} className="w-full aspect-[4/3] rounded-2xl overflow-hidden relative cursor-pointer group shadow-2xl">
-                                                <SafeImage item={wallpapers[0]} quality="high" className="w-full h-full object-cover transition duration-700 group-hover:scale-105" />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-4"><h3 className="text-xl font-bold text-white">{wallpapers[0].title}</h3></div>
+                            <section class="decorated-review-area">
+                                <h3 class="text-3xl font-black mb-8 uppercase tracking-tighter">Post Global Critique</h3>
+                                <form id="reviewForm" class="space-y-6">
+                                    <div class="grid md:grid-cols-2 gap-8">
+                                        <div class="space-y-2">
+                                            <label class="text-[10px] font-bold text-gray-600 uppercase tracking-widest ml-3">Username</label>
+                                            <input type="text" id="revUser" placeholder="Display Name" required class="bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-sm focus:border-red-600 outline-none text-white w-full">
+                                        </div>
+                                        <div class="space-y-2">
+                                            <label class="text-[10px] font-bold text-gray-600 uppercase tracking-widest ml-3">Rating</label>
+                                            <div class="flex items-center justify-between bg-black/40 px-8 py-4 rounded-2xl border border-white/10">
+                                                <div class="flex gap-2" id="starInput">
+                                                    ${[1,2,3,4,5].map(i => `<i class="far fa-star text-lg cursor-pointer hover:text-red-500" data-val="${i}"></i>`).join('')}
+                                                </div>
+                                                <input type="hidden" id="revScore" value="0">
                                             </div>
                                         </div>
-                                    )}
-                                    <div className="flex items-center gap-2 mb-3 mt-8"><Zap size={14} className="text-zinc-500" /><span className="text-xs font-bold uppercase tracking-wider text-zinc-500">Trending Now</span></div>
-                                    <div className="columns-2 gap-4 space-y-4">
-                                        {wallpapers.slice(1).map(wp => <WallpaperCard key={wp.id} item={wp} onClick={setSelectedItem} />)}
                                     </div>
-                                </>
-                            )}
-
-                            {activeTab === 'search' && (
-                                <div className="pt-2">
-                                    <div className="sticky top-0 bg-black z-20 pb-4">
-                                        <h2 className="text-2xl font-bold mb-4">Search</h2>
-                                        <div className="relative">
-                                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" size={18} />
-                                            <input type="text" autoFocus placeholder="Nature, OLED, Abstract..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-zinc-900 border border-zinc-800 rounded-xl py-4 pl-12 pr-4 text-white placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-white/20 transition-all" />
-                                        </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[10px] font-bold text-gray-600 uppercase tracking-widest ml-3">Comments</label>
+                                        <textarea id="revComment" placeholder="Share your masterpiece or disaster..." required rows="4" class="w-full bg-black/40 border border-white/10 rounded-3xl px-6 py-5 focus:border-red-600 outline-none resize-none text-white"></textarea>
                                     </div>
-                                    <div className="columns-2 gap-4 space-y-4">
-                                        {searchResults.map(wp => <WallpaperCard key={wp.id} item={wp} onClick={setSelectedItem} />)}
-                                        {searchTerm && searchResults.length === 0 && <div className="text-center text-zinc-500 mt-20 col-span-2">No results</div>}
-                                    </div>
-                                </div>
-                            )}
-
-                            {activeTab === 'saved' && (
-                                <div className="pt-2">
-                                    <h2 className="text-2xl font-bold mb-6">Your Collection</h2>
-                                    {favorites.length === 0 ? <div className="flex flex-col items-center justify-center pt-32 text-zinc-600"><Heart size={48} className="mb-4 opacity-20" /><p className="text-sm font-medium">No favorites yet.</p></div> : <div className="columns-2 gap-4 space-y-4">{favorites.map(wp => <WallpaperCard key={wp.id} item={wp} onClick={setSelectedItem} />)}</div>}
-                                </div>
-                            )}
+                                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 py-5 rounded-2xl font-black text-xs uppercase tracking-[0.25em] shadow-2xl transition-all">POST TO CLOUD FEED</button>
+                                </form>
+                            </section>
                         </div>
                     </div>
-
-                    <div className="fixed bottom-0 left-0 w-full bg-zinc-950/90 backdrop-blur-xl border-t border-zinc-900 pb-6 pt-2 px-10 flex justify-between z-40">
-                        <button onClick={() => setActiveTab('home')} className={`flex flex-col items-center justify-center gap-1 transition-all w-16 ${activeTab === 'home' ? 'text-white' : 'text-zinc-600'}`}><div className={`p-1 rounded-full ${activeTab === 'home' ? 'bg-zinc-800 translate-y-[-2px]' : ''}`}><Home size={20} strokeWidth={activeTab === 'home' ? 2.5 : 2} /></div><span className="text-[10px] font-medium">Feed</span></button>
-                        <button onClick={() => setActiveTab('search')} className={`flex flex-col items-center justify-center gap-1 transition-all w-16 ${activeTab === 'search' ? 'text-white' : 'text-zinc-600'}`}><div className={`p-1 rounded-full ${activeTab === 'search' ? 'bg-zinc-800 translate-y-[-2px]' : ''}`}><Search size={20} strokeWidth={activeTab === 'search' ? 2.5 : 2} /></div><span className="text-[10px] font-medium">Search</span></button>
-                        <button onClick={() => setActiveTab('saved')} className={`flex flex-col items-center justify-center gap-1 transition-all w-16 ${activeTab === 'saved' ? 'text-white' : 'text-zinc-600'}`}><div className={`p-1 rounded-full ${activeTab === 'saved' ? 'bg-zinc-800 translate-y-[-2px]' : ''}`}><Heart size={20} strokeWidth={activeTab === 'saved' ? 2.5 : 2} /></div><span className="text-[10px] font-medium">Saved</span></button>
-                    </div>
                 </div>
-            );
+            `;
+            switchView('detailPage');
+            setupCloudReviews(id);
+            setupReviewInteractions(id);
         };
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
-</body>
-</html>
+        function setupCloudReviews(showId) {
+            if (unsubscribeReviews) unsubscribeReviews();
+            
+            const q = query(collection(db, 'artifacts', appId, 'public', 'data', `reviews_${showId}`));
+            
+            const feed = document.getElementById('reviewFeed');
+            unsubscribeReviews = onSnapshot(q, (snapshot) => {
+                const reviews = [];
+                snapshot.forEach(doc => reviews.push(doc.data()));
+                
+                // Sort manually due to rule 2
+                reviews.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
 
+                if (reviews.length === 0) {
+                    feed.innerHTML = '<div class="p-10 border border-dashed border-white/10 rounded-[3rem] text-center text-gray-600 italic">No global feedback yet. Be the first!</div>';
+                } else {
+                    feed.innerHTML = reviews.map(r => `
+                        <div class="bg-white/5 p-8 rounded-[2.5rem] border border-white/5">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="font-bold text-sm text-red-500 uppercase">${r.user}</span>
+                                <div class="flex gap-1.5 text-[10px] text-yellow-500">
+                                    ${Array(5).fill(0).map((_, i) => `<i class="${i < r.score ? 'fas' : 'far'} fa-star"></i>`).join('')}
+                                </div>
+                            </div>
+                            <p class="text-gray-400 text-sm leading-relaxed italic">"${r.comment}"</p>
+                        </div>
+                    `).join('');
+                }
+            }, (err) => console.error("Cloud Error:", err));
+        }
+
+        function setupReviewInteractions(showId) {
+            const stars = document.querySelectorAll('#starInput i');
+            const scoreInput = document.getElementById('revScore');
+            
+            stars.forEach(star => {
+                star.onclick = () => {
+                    const val = parseInt(star.dataset.val);
+                    scoreInput.value = val;
+                    stars.forEach((s, idx) => s.className = idx < val ? 'fas fa-star text-red-600 text-lg' : 'far fa-star text-gray-500 text-lg');
+                };
+            });
+
+            document.getElementById('reviewForm').onsubmit = async (e) => {
+                e.preventDefault();
+                if (!currentUser) return;
+                const score = parseInt(scoreInput.value);
+                if (!score) return alert("Select a rating!");
+
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', `reviews_${showId}`), {
+                        user: document.getElementById('revUser').value,
+                        comment: document.getElementById('revComment').value,
+                        score: score,
+                        timestamp: serverTimestamp(),
+                        uid: currentUser.uid
+                    });
+                    
+                    document.getElementById('reviewForm').reset();
+                    stars.forEach(s => s.className = 'far fa-star text-gray-500 text-lg');
+                    scoreInput.value = "0";
+
+                    const toast = document.getElementById('toast');
+                    toast.classList.remove('translate-y-40');
+                    setTimeout(() => toast.classList.add('translate-y-40'), 3000);
+                } catch (err) { console
